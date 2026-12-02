@@ -1,5 +1,6 @@
 {
 	"name": "nono-vscode",
+	"publisher": "nono",
 	"displayName": "Nono Agent",
 	"description": "Nono coding agent for VS Code",
 	"version": "0.0.1",
@@ -15,7 +16,7 @@
 	],
 	"contributes": {
 		"viewsContainers": {
-			"auxiliarybar": [
+			"secondarySidebar": [
 				{
 					"id": "nono-sidebar-container",
 					"title": "Nono",
