@@ -1,0 +1,37 @@
+{
+	"name": "nono-vscode",
+	"displayName": "Nono VS Code",
+	"description": "Nono extension for VS Code",
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"main": "./extension.js",
+	"activationEvents": [
+		"onView:nono.sidebarView"
+	],
+	"contributes": {
+		"viewsContainers": {
+			"auxiliarybar": [
+				{
+					"id": "nono-sidebar-container",
+					"title": "Nono",
+					"icon": "assets/icon.svg"
+				}
+			]
+		},
+		"views": {
+			"nono-sidebar-container": [
+				{
+					"type": "webview",
+					"id": "nono.sidebarView",
+					"name": "Nono",
+					"icon": "assets/icon.svg"
+				}
+			]
+		}
+	}
+}
