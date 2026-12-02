@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Nono Panel</title>
+		<link rel="stylesheet" href="{{common_css_uri}}" />
+		<link rel="stylesheet" href="{{styles_css_uri}}" />
+		<script src="{{components_uri}}"></script>
+	</head>
+	<body>
+		<div class="nono-panel">
+			<div class="header">
+				<span>Nono Assistant</span>
+			</div>
+			<div class="status">Ready to replace Copilot agent. components.js loaded from adjacent repo.</div>
+			<div class="input-container">
+				<input type="text" id="prompt-input" placeholder="Ask Nono something..." />
+				<button id="send-btn">Send</button>
+			</div>
+			<div id="messages"></div>
+		</div>
+
+		<script>
+			const vscode = acquireVsCodeApi();
+
+			$('#send-btn')?.addEventListener('click', () => {
+				const prompt = $('#prompt-input')?.value;
+				if (prompt) vscode.postMessage({ type: 'prompt', text: prompt });
+			});
+		</script>
+	</body>
+</html>

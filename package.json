@@ -1,7 +1,7 @@
 {
 	"name": "nono-vscode",
-	"displayName": "Nono VS Code",
-	"description": "Nono extension for VS Code",
+	"displayName": "Nono Agent",
+	"description": "Nono coding agent for VS Code",
 	"version": "0.0.1",
 	"engines": {
 		"vscode": "^1.80.0"
