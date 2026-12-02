@@ -7,6 +7,7 @@
 		<link rel="stylesheet" href="{{common_css_uri}}" />
 		<link rel="stylesheet" href="{{styles_css_uri}}" />
 		<script src="{{components_uri}}"></script>
+		<script src="{{script_js_uri}}" defer></script>
 	</head>
 	<body>
 		<div class="nono-panel">
@@ -20,14 +21,5 @@
 			</div>
 			<div id="messages"></div>
 		</div>
-
-		<script>
-			const vscode = acquireVsCodeApi();
-
-			$('#send-btn')?.addEventListener('click', () => {
-				const prompt = $('#prompt-input')?.value;
-				if (prompt) vscode.postMessage({ type: 'prompt', text: prompt });
-			});
-		</script>
 	</body>
 </html>
