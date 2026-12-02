@@ -1,13 +1,17 @@
 class UserMessage extends CustomComponent {
-	connectedCallback() {
-		this.state = this.getAttribute('state') || 'editing';
-		this.value = this.getAttribute('value') || '';
+	static selectors = {
+		$editor_view: '.editor-view',
+		$rendered_view: '.rendered-view',
+		$editor_target: '.monaco-editor-target'
+	};
 
-		this.renderHTML();
-		this.updateStateView();
+	constructor() {
+		super();
+		this.editor = null;
+		this.onValidate = null;
 	}
 
-	renderHTML() {
+	connectedCallback() {
 		this.innerHTML = html`
 			<div class="user-message-container">
 				<div class="editor-view">
@@ -17,39 +21,34 @@ class UserMessage extends CustomComponent {
 			</div>
 		`;
 
-		this.editor_view_el = this.querySelector('.editor-view');
-		this.rendered_view_el = this.querySelector('.rendered-view');
-		this.editor_target_el = this.querySelector('.monaco-editor-target');
+		this.$rendered_view.ondblclick = () => {
+			this.state = 'editing';
+		};
 
-		this.rendered_view_el.addEventListener('dblclick', () => {
-			this.setMode('editing');
-		});
-	}
+		this.setState('value', 'attr()');
+		if (this.value === null) this.value = '';
 
-	setMode(new_state) {
-		this.state = new_state;
-		this.updateStateView();
-	}
+		this.setState('state', 'attr()', state => {
+			if (state === 'editing') {
+				this.$editor_view.style.display = 'block';
+				this.$rendered_view.style.display = 'none';
 
-	updateStateView() {
-		if (this.state === 'editing') {
-			this.editor_view_el.style.display = 'block';
-			this.rendered_view_el.style.display = 'none';
+				if (!this.editor && window.monaco) this.initMonacoEditor();
+				else if (this.editor) {
+					this.editor.setValue(this.value);
+					this.editor.focus();
+					this.editor.layout();
+				}
+			} else if (state === 'rendered') {
+				if (this.editor) this.value = this.editor.getValue();
+				this.$editor_view.style.display = 'none';
+				this.$rendered_view.style.display = 'block';
 
-			if (!this.editor && window.monaco) this.initMonacoEditor();
-			else if (this.editor) {
-				this.editor.setValue(this.value);
-				this.editor.focus();
-				this.editor.layout();
+				const html_rendered = window.marked ? marked.parse(this.value) : this.value;
+				this.$rendered_view.innerHTML = html_rendered;
 			}
-		} else {
-			if (this.editor) this.value = this.editor.getValue();
-			this.editor_view_el.style.display = 'none';
-			this.rendered_view_el.style.display = 'block';
-
-			const html_rendered = window.marked ? marked.parse(this.value) : this.value;
-			this.rendered_view_el.innerHTML = html_rendered;
-		}
+		});
+		if (this.state === null) this.state = 'editing';
 	}
 
 	initMonacoEditor() {
@@ -65,9 +64,9 @@ class UserMessage extends CustomComponent {
 				base: 'vs-dark',
 				inherit: true,
 				rules: [
-					{ token: 'delimiter.bracket', foreground: '89ddff' },
-					{ token: 'delimiter.square', foreground: '89ddff' },
-					{ token: 'key', foreground: '89ddff' }
+					{ token: 'comment', foreground: '6A9955' },
+					{ token: 'keyword', foreground: '569CD6' },
+					{ token: 'string', foreground: 'CE9178' }
 				],
 				colors: {
 					'editor.background': bg_color,
@@ -83,7 +82,7 @@ class UserMessage extends CustomComponent {
 		const font_size = window.editor_font_size || 15;
 		const font_family = window.editor_font_family || 'Consolas, monospace';
 
-		this.editor = monaco.editor.create(this.editor_target_el, {
+		this.editor = monaco.editor.create(this.$editor_target, {
 			value: this.value,
 			language: 'markdown',
 			theme: 'vscode-custom-theme',
@@ -109,7 +108,7 @@ class UserMessage extends CustomComponent {
 
 		const update_height = () => {
 			const content_height = Math.min(800, Math.max(80, this.editor.getContentHeight()));
-			this.editor_view_el.style.height = `${content_height}px`;
+			this.$editor_view.style.height = `${content_height}px`;
 			this.editor.layout();
 		};
 
@@ -129,7 +128,7 @@ class UserMessage extends CustomComponent {
 			const prompt_text = this.editor.getValue();
 			this.value = prompt_text;
 			if (prompt_text && window.vs_code) window.vs_code.postMessage({ type: 'prompt', text: prompt_text });
-			this.setMode('rendered');
+			this.state = 'rendered';
 
 			if (typeof this.onValidate === 'function') this.onValidate(prompt_text);
 		});
