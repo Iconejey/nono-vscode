@@ -19,6 +19,18 @@ class NonoSidebarProvider {
 			localResourceRoots: [this.extension_uri, vscode.Uri.file(nolib_frontend_path), vscode.Uri.file(components_dir_path)]
 		};
 
+		webview_view.webview.onDidReceiveMessage(async message => {
+			if (message.type === 'prompt') vscode.window.showInformationMessage(`Prompt received: ${message.text}`);
+			else if (message.type === 'render_markdown') {
+				const html_content = await vscode.commands.executeCommand('markdown.api.render', message.text);
+				webview_view.webview.postMessage({
+					type: 'rendered_markdown',
+					id: message.id,
+					html: html_content
+				});
+			}
+		});
+
 		webview_view.webview.html = this.getHtmlForWebview(webview_view.webview);
 	}
 

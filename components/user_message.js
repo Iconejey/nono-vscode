@@ -44,8 +44,21 @@ class UserMessage extends CustomComponent {
 				this.$editor_view.style.display = 'none';
 				this.$rendered_view.style.display = 'block';
 
-				const html_rendered = window.marked ? marked.parse(this.value) : this.value;
-				this.$rendered_view.innerHTML = html_rendered;
+				if (window.vs_code) {
+					const request_id = Math.random().toString(36).substring(2);
+					const on_message = event => {
+						const msg = event.data;
+						if (msg?.type === 'rendered_markdown' && msg?.id === request_id) {
+							window.removeEventListener('message', on_message);
+							this.$rendered_view.innerHTML = msg.html;
+						}
+					};
+					window.addEventListener('message', on_message);
+					window.vs_code.postMessage({ type: 'render_markdown', id: request_id, text: this.value });
+				} else {
+					const html_rendered = window.marked ? marked.parse(this.value) : this.value;
+					this.$rendered_view.innerHTML = html_rendered;
+				}
 			}
 		});
 		if (this.state === null) this.state = 'editing';
