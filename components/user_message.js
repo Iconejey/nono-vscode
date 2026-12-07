@@ -5,12 +5,6 @@ class UserMessage extends CustomComponent {
 		$editor_target: '.monaco-editor-target'
 	};
 
-	constructor() {
-		super();
-		this.editor = null;
-		this.onValidate = null;
-	}
-
 	connectedCallback() {
 		this.innerHTML = html`
 			<div class="user-message-container">
@@ -21,47 +15,40 @@ class UserMessage extends CustomComponent {
 			</div>
 		`;
 
-		this.$rendered_view.ondblclick = () => {
-			this.state = 'editing';
-		};
+		this.value = '';
 
-		this.setState('value', 'attr()');
-		if (this.value === null) this.value = '';
-
-		this.setState('state', 'attr()', state => {
-			if (state === 'editing') {
-				this.$editor_view.style.display = 'block';
-				this.$rendered_view.style.display = 'none';
-
+		this.setClass('editing', false, editing => {
+			// Editing
+			if (editing) {
 				if (!this.editor && window.monaco) this.initMonacoEditor();
 				else if (this.editor) {
 					this.editor.setValue(this.value);
 					this.editor.focus();
 					this.editor.layout();
 				}
-			} else if (state === 'rendered') {
-				if (this.editor) this.value = this.editor.getValue();
-				this.$editor_view.style.display = 'none';
-				this.$rendered_view.style.display = 'block';
+			}
 
-				if (window.vs_code) {
-					const request_id = Math.random().toString(36).substring(2);
-					const on_message = event => {
-						const msg = event.data;
-						if (msg?.type === 'rendered_markdown' && msg?.id === request_id) {
-							window.removeEventListener('message', on_message);
-							this.$rendered_view.innerHTML = msg.html;
-						}
-					};
-					window.addEventListener('message', on_message);
-					window.vs_code.postMessage({ type: 'render_markdown', id: request_id, text: this.value });
-				} else {
-					const html_rendered = window.marked ? marked.parse(this.value) : this.value;
-					this.$rendered_view.innerHTML = html_rendered;
-				}
+			// Rendered
+			else {
+				this.value = this.editor?.getValue() || '';
+
+				const request_id = Math.random().toString(36).substring(2);
+				const on_message = event => {
+					const msg = event.data;
+					if (msg?.type === 'rendered_markdown' && msg?.id === request_id) {
+						window.removeEventListener('message', on_message);
+						this.$rendered_view.innerHTML = msg.html;
+					}
+				};
+
+				window.addEventListener('message', on_message);
+				window.vs_code.postMessage({ type: 'render_markdown', id: request_id, text: this.value });
 			}
 		});
-		if (this.state === null) this.state = 'editing';
+
+		// this.$rendered_view.ondblclick = () => {
+		// 	this.editing = true;
+		// };
 	}
 
 	initMonacoEditor() {
@@ -119,15 +106,16 @@ class UserMessage extends CustomComponent {
 			padding: { top: 8, bottom: 8 }
 		});
 
-		const update_height = () => {
-			const content_height = Math.min(800, Math.max(80, this.editor.getContentHeight()));
+		const updateHeight = () => {
+			const content_height = Math.min(800, Math.max(32, this.editor.getContentHeight()));
 			this.$editor_view.style.height = `${content_height}px`;
 			this.editor.layout();
 		};
 
-		this.editor.onDidContentSizeChange(update_height);
-		update_height();
+		this.editor.onDidContentSizeChange(updateHeight);
+		updateHeight();
 
+		// Format on Ctrl+S
 		this.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, async () => {
 			if (window.prettier && window.prettierPlugins?.markdown) {
 				const text = this.editor.getValue();
@@ -137,18 +125,21 @@ class UserMessage extends CustomComponent {
 			} else this.editor.getAction('editor.action.formatDocument')?.run();
 		});
 
+		// Validate on Ctrl+W
 		this.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyW, () => {
-			const prompt_text = this.editor.getValue();
-			this.value = prompt_text;
-			if (prompt_text && window.vs_code) window.vs_code.postMessage({ type: 'prompt', text: prompt_text });
-			this.state = 'rendered';
+			const prompt_text = this.editor.getValue().trim();
+			if (!prompt_text) return;
 
-			if (typeof this.onValidate === 'function') this.onValidate(prompt_text);
+			this.value = prompt_text;
+			this.state = 'rendered';
+			window.vs_code.postMessage({ type: 'user_message', text: prompt_text });
+
+			this.onValidate?.(prompt_text);
 		});
 
 		setTimeout(() => {
 			this.editor.focus();
-			update_height();
+			updateHeight();
 		}, 50);
 	}
 }

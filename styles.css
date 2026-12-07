@@ -59,6 +59,7 @@ user-message {
 		overflow: hidden;
 
 		& .editor-view {
+			display: none;
 			min-height: 80px;
 			max-height: 800px;
 			padding: 0 12px;
@@ -71,6 +72,7 @@ user-message {
 		}
 
 		& .rendered-view {
+			display: block;
 			padding: 14px 18px;
 			max-height: 800px;
 			overflow-y: auto;
@@ -220,6 +222,15 @@ user-message {
 					background-color: var(--vscode-textCodeBlock-background);
 				}
 			}
+		}
+	}
+
+	&.editing .user-message-container {
+		& .editor-view {
+			display: block;
+		}
+		& .rendered-view {
+			display: none;
 		}
 	}
 }

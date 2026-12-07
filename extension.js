@@ -19,18 +19,59 @@ class NonoSidebarProvider {
 			localResourceRoots: [this.extension_uri, vscode.Uri.file(nolib_frontend_path), vscode.Uri.file(components_dir_path)]
 		};
 
-		webview_view.webview.onDidReceiveMessage(async message => {
-			if (message.type === 'prompt') vscode.window.showInformationMessage(`Prompt received: ${message.text}`);
-			else if (message.type === 'render_markdown') {
+		const cases = {
+			get_vllm_settings: async message => {
+				console.log({ message });
+				const config = vscode.workspace.getConfiguration('nono');
+				message.res({
+					api_key: config.get('vllm_api_key'),
+					model: config.get('vllm_model'),
+					host: config.get('vllm_host')
+				});
+			},
+
+			set_api_key: async message => {
+				const result = await vscode.window.showInputBox({ prompt: 'Enter vLLM API Key', password: true });
+				if (result !== undefined) vscode.workspace.getConfiguration('nono').update('vllm_api_key', result, vscode.ConfigurationTarget.Global);
+				message.res({ type: 'api_key_set' });
+			},
+
+			set_model: async message => {
+				const result = await vscode.window.showInputBox({ prompt: 'Enter vLLM Model Name' });
+				if (result !== undefined) vscode.workspace.getConfiguration('nono').update('vllm_model', result, vscode.ConfigurationTarget.Global);
+				message.res({ type: 'model_set' });
+			},
+
+			set_host: async message => {
+				const result = await vscode.window.showInputBox({ prompt: 'Enter vLLm Host (e.g. http://localhost:8000)' });
+				if (result !== undefined) vscode.workspace.getConfiguration('nono').update('vllm_host', result, vscode.ConfigurationTarget.Global);
+				message.res({ type: 'host_set' });
+			},
+
+			prompt: async message => {
+				vscode.window.showInformationMessage(`Prompt received: ${message.text}`);
+			},
+
+			render_markdown: async message => {
 				const html_content = await vscode.commands.executeCommand('markdown.api.render', message.text);
-				webview_view.webview.postMessage({
+				message.res({
 					type: 'rendered_markdown',
 					id: message.id,
 					html: html_content
 				});
 			}
-		});
+		};
 
+		webview_view.webview.onDidReceiveMessage(message => {
+			message.res = data => {
+				webview_view.webview.postMessage({
+					type: message.type,
+					req_id: message.req_id,
+					...data
+				});
+			};
+			cases[message.type]?.(message);
+		});
 		webview_view.webview.html = this.getHtmlForWebview(webview_view.webview);
 	}
 
@@ -38,15 +79,20 @@ class NonoSidebarProvider {
 		const components_path = path.join(this.extension_path, '..', 'Nolib', 'frontend', 'components.js');
 		const common_css_path = path.join(this.extension_path, '..', 'Nolib', 'frontend', 'common.css');
 		const styles_css_path = path.join(this.extension_path, 'styles.css');
-		const script_js_path = path.join(this.extension_path, 'script.js');
+		const main_js_path = path.join(this.extension_path, 'js', 'main.js');
+		const vllm_js_path = path.join(this.extension_path, 'js', 'vllm.js');
+		const agent_message_js_path = path.join(this.extension_path, 'components', 'agent_message.js');
 		const user_message_js_path = path.join(this.extension_path, 'components', 'user_message.js');
 		const html_template_path = path.join(this.extension_path, 'index.html');
 
 		const components_uri = webview.asWebviewUri(vscode.Uri.file(components_path));
 		const common_css_uri = webview.asWebviewUri(vscode.Uri.file(common_css_path));
 		const styles_css_uri = webview.asWebviewUri(vscode.Uri.file(styles_css_path));
-		const script_js_uri = webview.asWebviewUri(vscode.Uri.file(script_js_path));
+		const main_js_uri = webview.asWebviewUri(vscode.Uri.file(main_js_path));
+		const vllm_js_uri = webview.asWebviewUri(vscode.Uri.file(vllm_js_path));
+		const agent_message_js_uri = webview.asWebviewUri(vscode.Uri.file(agent_message_js_path));
 		const user_message_js_uri = webview.asWebviewUri(vscode.Uri.file(user_message_js_path));
+		const html_template_path_uri = webview.asWebviewUri(vscode.Uri.file(html_template_path));
 
 		const editor_config = vscode.workspace.getConfiguration('editor');
 		const font_size = editor_config.get('fontSize') || 15;
@@ -57,7 +103,9 @@ class NonoSidebarProvider {
 			.replace('{{common_css_uri}}', common_css_uri)
 			.replace('{{styles_css_uri}}', styles_css_uri)
 			.replace('{{components_uri}}', components_uri)
-			.replace('{{script_js_uri}}', script_js_uri)
+			.replace('{{agent_message_js_uri}}', agent_message_js_uri)
+			.replace('{{vllm_js_uri}}', vllm_js_uri)
+			.replace('{{main_js_uri}}', main_js_uri)
 			.replace('{{user_message_js_uri}}', user_message_js_uri)
 			.replace('{{editor_font_size}}', font_size)
 			.replace('{{editor_font_family}}', font_family);
@@ -68,7 +116,6 @@ class NonoSidebarProvider {
 
 function activate(context) {
 	const provider = new NonoSidebarProvider(context.extensionUri, context.extensionPath);
-
 	context.subscriptions.push(vscode.window.registerWebviewViewProvider('nono.sidebarView', provider));
 }
 
