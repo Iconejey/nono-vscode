@@ -34,5 +34,19 @@
 				}
 			]
 		}
-	}
+	},
+	"commands": [
+		{
+			"command": "nono.setVllmHost",
+			"title": "Nono: Set vLLM Host"
+		},
+		{
+			"command": "nono.setVllmApiKey",
+			"title": "Nono: Set vLLM API Key"
+		},
+		{
+			"command": "nono.setVllmModel",
+			"title": "Nono: Set vLLM Model"
+		}
+	]
 }

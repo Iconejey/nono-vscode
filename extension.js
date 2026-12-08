@@ -2,6 +2,15 @@ const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
 
+async function updateVllmSetting(configKey, prompt, isPassword = false) {
+	const result = await vscode.window.showInputBox({ prompt, password: isPassword });
+	if (result) {
+		const config = vscode.workspace.getConfiguration('nono');
+		await config.update(configKey, result, vscode.ConfigurationTarget.Global);
+		vscode.window.showInformationMessage(`Updated ${configKey} successfully`);
+	}
+}
+
 class NonoSidebarProvider {
 	constructor(extension_uri, extension_path) {
 		this.extension_uri = extension_uri;
@@ -131,6 +140,12 @@ class NonoSidebarProvider {
 function activate(context) {
 	const provider = new NonoSidebarProvider(context.extensionUri, context.extensionPath);
 	context.subscriptions.push(vscode.window.registerWebviewViewProvider('nono.sidebarView', provider));
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand('nono.setVllmHost', () => updateVllmSetting('vllm_host', 'Enter vLLm Host (e.g. http://localhost:8000)')),
+		vscode.commands.registerCommand('nono.setVllmApiKey', () => updateVllmSetting('vllm_api_key', 'Enter vLLM API Key', true)),
+		vscode.commands.registerCommand('nono.setVllmModel', () => updateVllmSetting('vllm_model', 'Enter vLLM Model Name'))
+	);
 }
 
 function deactivate() {}
