@@ -33,20 +33,40 @@
 					"icon": "assets/icon.svg"
 				}
 			]
-		}
-	},
-	"commands": [
-		{
-			"command": "nono.setVllmHost",
-			"title": "Nono: Set vLLM Host"
 		},
-		{
-			"command": "nono.setVllmApiKey",
-			"title": "Nono: Set vLLM API Key"
+		"configuration": {
+			"title": "Nono Configuration",
+			"properties": {
+				"nono.vllm_host": {
+					"type": "string",
+					"default": "",
+					"description": "vLLM Host URL (e.g. http://localhost:8000)"
+				},
+				"nono.vllm_api_key": {
+					"type": "string",
+					"default": "",
+					"description": "vLLM API Key"
+				},
+				"nono.vllm_model": {
+					"type": "string",
+					"default": "",
+					"description": "vLLM Model Name"
+				}
+			}
 		},
-		{
-			"command": "nono.setVllmModel",
-			"title": "Nono: Set vLLM Model"
-		}
-	]
+		"commands": [
+			{
+				"command": "nono.setVllmHost",
+				"title": "Nono: Set vLLM Host"
+			},
+			{
+				"command": "nono.setVllmApiKey",
+				"title": "Nono: Set vLLM API Key"
+			},
+			{
+				"command": "nono.setVllmModel",
+				"title": "Nono: Set vLLM Model"
+			}
+		]
+	}
 }
