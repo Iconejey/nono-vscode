@@ -31,11 +31,10 @@ function addUserMessage(initial_text = '') {
 
 	// On prompt validation
 	$user_msg.onValidate = async prompt_text => {
-		// Create agent message
-		const $agent_msg = $messages_container.emmet`agent-message`;
-
 		// Send prompt and stream response into agent message
 		const result = await vllm([{ role: 'user', content: prompt_text }], chunk => {
+			// Agent message (create if fisrt chunck)
+			let $agent_msg = $`agent-message:last-child` || $messages_container.emmet`agent-message`;
 			$agent_msg.value += chunk;
 		});
 
