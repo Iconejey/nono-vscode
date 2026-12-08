@@ -21,35 +21,49 @@ class NonoSidebarProvider {
 
 		const cases = {
 			get_vllm_settings: async message => {
-				console.log({ message });
 				const config = vscode.workspace.getConfiguration('nono');
-				message.res({
-					api_key: config.get('vllm_api_key'),
-					model: config.get('vllm_model'),
-					host: config.get('vllm_host')
-				});
-			},
+				let host = config.get('vllm_host');
+				let api_key = config.get('vllm_api_key');
+				let model = config.get('vllm_model');
 
-			set_api_key: async message => {
-				const result = await vscode.window.showInputBox({ prompt: 'Enter vLLM API Key', password: true });
-				if (result !== undefined) vscode.workspace.getConfiguration('nono').update('vllm_api_key', result, vscode.ConfigurationTarget.Global);
-				message.res({ type: 'api_key_set' });
-			},
+				if (!host) {
+					const result = await vscode.window.showInputBox({ prompt: 'Enter vLLm Host (e.g. http://localhost:8000)' });
+					if (result) {
+						await config.update('vllm_host', result, vscode.ConfigurationTarget.Global);
+						host = result;
+					}
+				}
 
-			set_model: async message => {
-				const result = await vscode.window.showInputBox({ prompt: 'Enter vLLM Model Name' });
-				if (result !== undefined) vscode.workspace.getConfiguration('nono').update('vllm_model', result, vscode.ConfigurationTarget.Global);
-				message.res({ type: 'model_set' });
-			},
+				if (!api_key) {
+					const result = await vscode.window.showInputBox({ prompt: 'Enter vLLM API Key', password: true });
+					if (result) {
+						await config.update('vllm_api_key', result, vscode.ConfigurationTarget.Global);
+						api_key = result;
+					}
+				}
 
-			set_host: async message => {
-				const result = await vscode.window.showInputBox({ prompt: 'Enter vLLm Host (e.g. http://localhost:8000)' });
-				if (result !== undefined) vscode.workspace.getConfiguration('nono').update('vllm_host', result, vscode.ConfigurationTarget.Global);
-				message.res({ type: 'host_set' });
+				if (!model) {
+					const result = await vscode.window.showInputBox({ prompt: 'Enter vLLM Model Name' });
+					if (result) {
+						await config.update('vllm_model', result, vscode.ConfigurationTarget.Global);
+						model = result;
+					}
+				}
+
+				message.res({ api_key, model, host });
 			},
 
 			prompt: async message => {
 				vscode.window.showInformationMessage(`Prompt received: ${message.text}`);
+			},
+
+			show_notification: async message => {
+				console.log('Notification received:', message);
+				const { text, type } = message;
+				if (type === 'error') vscode.window.showErrorMessage(text);
+				if (type === 'info') vscode.window.showInformationMessage(text);
+				if (type === 'warning') vscode.window.showWarningMessage(text);
+				message.res({ type: 'notification_shown' });
 			},
 
 			render_markdown: async message => {
@@ -65,12 +79,12 @@ class NonoSidebarProvider {
 		webview_view.webview.onDidReceiveMessage(message => {
 			message.res = data => {
 				webview_view.webview.postMessage({
-					type: message.type,
+					type: message.command,
 					req_id: message.req_id,
 					...data
 				});
 			};
-			cases[message.type]?.(message);
+			cases[message.command]?.(message);
 		});
 		webview_view.webview.html = this.getHtmlForWebview(webview_view.webview);
 	}

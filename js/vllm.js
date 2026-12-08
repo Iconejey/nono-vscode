@@ -1,20 +1,12 @@
 async function vllm(messages, ondata) {
 	const { host, api_key, model } = await window.vs_code.postMessageAndGet('get_vllm_settings');
-	console.log({ host, api_key, model });
 
-	if (!host) {
-		await window.vs_code.postMessageAndGet('set_host');
-		return vllm(messages, ondata);
-	}
-
-	if (!api_key) {
-		await window.vs_code.postMessageAndGet('set_api_key');
-		return vllm(messages, ondata);
-	}
-
-	if (!model) {
-		await window.vs_code.postMessageAndGet('set_model');
-		return vllm(messages, ondata);
+	if (!host || !api_key || !model) {
+		await window.vs_code.postMessageAndGet('show_notification', {
+			text: "Can't run agent without valid host, api key and model.",
+			type: 'error'
+		});
+		return null;
 	}
 
 	const response = await fetch(`${host}/v1/chat/completions`, {

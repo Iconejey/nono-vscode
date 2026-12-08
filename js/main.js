@@ -16,7 +16,7 @@ window.vs_code = {
 		return new Promise(resolve => {
 			const req_id = Math.random().toString(36).substring(2, 11);
 			pending_requests.set(req_id, resolve);
-			vs_code.postMessage({ type: command, req_id, ...args });
+			vs_code.postMessage({ command, req_id, ...args });
 		});
 	}
 };
@@ -35,11 +35,11 @@ function addUserMessage(initial_text = '') {
 		const $agent_msg = $messages_container.emmet`agent-message`;
 
 		// Send prompt and stream response into agent message
-		await vllm([{ role: 'user', content: prompt_text }], chunk => {
+		const result = await vllm([{ role: 'user', content: prompt_text }], chunk => {
 			$agent_msg.value += chunk;
 		});
 
-		addUserMessage('');
+		if (result) addUserMessage('');
 	};
 }
 
