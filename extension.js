@@ -101,7 +101,9 @@ class NonoSidebarProvider {
 	getHtmlForWebview(webview) {
 		const components_path = path.join(this.extension_path, '..', 'Nolib', 'frontend', 'components.js');
 		const common_css_path = path.join(this.extension_path, '..', 'Nolib', 'frontend', 'common.css');
-		const styles_css_path = path.join(this.extension_path, 'styles.css');
+		const styles_css_path = path.join(this.extension_path, 'css', 'styles.css');
+		const agent_message_css_path = path.join(this.extension_path, 'css', 'agent_message.css');
+		const user_message_css_path = path.join(this.extension_path, 'css', 'user_message.css');
 		const main_js_path = path.join(this.extension_path, 'js', 'main.js');
 		const vllm_js_path = path.join(this.extension_path, 'js', 'vllm.js');
 		const agent_message_js_path = path.join(this.extension_path, 'components', 'agent_message.js');
@@ -111,6 +113,8 @@ class NonoSidebarProvider {
 		const components_uri = webview.asWebviewUri(vscode.Uri.file(components_path));
 		const common_css_uri = webview.asWebviewUri(vscode.Uri.file(common_css_path));
 		const styles_css_uri = webview.asWebviewUri(vscode.Uri.file(styles_css_path));
+		const agent_message_css_uri = webview.asWebviewUri(vscode.Uri.file(agent_message_css_path));
+		const user_message_css_uri = webview.asWebviewUri(vscode.Uri.file(user_message_css_path));
 		const main_js_uri = webview.asWebviewUri(vscode.Uri.file(main_js_path));
 		const vllm_js_uri = webview.asWebviewUri(vscode.Uri.file(vllm_js_path));
 		const agent_message_js_uri = webview.asWebviewUri(vscode.Uri.file(agent_message_js_path));
@@ -125,6 +129,8 @@ class NonoSidebarProvider {
 		html_content = html_content
 			.replace('{{common_css_uri}}', common_css_uri)
 			.replace('{{styles_css_uri}}', styles_css_uri)
+			.replace('{{agent_message_css_uri}}', agent_message_css_uri)
+			.replace('{{user_message_css_uri}}', user_message_css_uri)
 			.replace('{{components_uri}}', components_uri)
 			.replace('{{agent_message_js_uri}}', agent_message_js_uri)
 			.replace('{{vllm_js_uri}}', vllm_js_uri)

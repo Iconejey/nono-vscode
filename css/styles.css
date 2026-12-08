@@ -1,0 +1,49 @@
+html,
+body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+body {
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	background-color: var(--vscode-sideBar-background);
+}
+
+.nono-panel {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	box-sizing: border-box;
+	padding: 12px;
+
+	& .header {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: bold;
+		font-size: 14px;
+		color: var(--vscode-sideBarTitle-foreground);
+		margin-bottom: 8px;
+	}
+
+	& .status {
+		padding: 8px 12px;
+		border-radius: 4px;
+		background-color: var(--vscode-editor-background);
+		border: 1px solid var(--vscode-widget-border);
+		font-size: 12px;
+		margin-bottom: 12px;
+	}
+
+	& .messages {
+		flex: 1;
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding-right: 4px;
+	}
+}
